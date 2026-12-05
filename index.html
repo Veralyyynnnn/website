@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<!--
+  ── 修改指引 ────────────────────────────────────────────────
+  1. 姓名 / 文案：搜索「刘蔚岚」，简介、作品说明、技能条目都在各自区块内。
+  2. 邮箱：搜索 923957339@qq.com，共三处（首屏信息栏 / 联系区大字 / 页脚）。
+  3. 放作品图：把图片放到与本文件同级的 assets/ 目录，命名为 work-01.jpg，
+     然后把「作品」区块里 .work-empty 整段替换成下面这段：
+
+     <figure class="shot">
+       <img src="assets/work-01.jpg" alt="作品名称" loading="lazy">
+     </figure>
+
+     并把 .shot 的样式补上 aspect-ratio: 16 / 9; overflow: hidden;
+  4. 配色：右上角按钮切换浅色 / 深色，选择会被本地记住。
+  5. 整份文件自包含，无外部请求，双击即可在浏览器打开。
+  ────────────────────────────────────────────────────────
+-->
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>刘蔚岚 — 产品 · 用户体验设计</title>
+  <meta name="description" content="刘蔚岚的个人作品集。产品设计与用户体验，把创意做成能用的东西。">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23a8452a'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      document.documentElement.classList.add('js');
+      try {
+        var s = localStorage.getItem('lwl-theme');
+        var dark = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) { document.documentElement.setAttribute('data-theme', 'dark'); }
+      } catch (e) { }
+    })();
+  </script>
+  <style>
+    /* ============================================================
+     刘蔚岚 · 个人网站
+     单文件站点，零外部依赖。字体、图形全部由系统字体与 CSS 完成。
+     ============================================================ */
+
+    :root {
+      --paper: #f7f5f0;
+      --paper-2: #efece4;
+      --ink: #1b1917;
+      --ink-2: #4d4841;
+      --ink-3: #736f65;
+      --line: #d8d3c8;
+      --line-soft: #e6e1d6;
+      --accent: #a8452a;
+
+      --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+        "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+      --serif: "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif CJK SC",
+        Georgia, "Times New Roman", serif;
+
+      --ease: cubic-bezier(.22, .61, .36, 1);
+      --head-h: 62px;
+    }
+
+    [data-theme="dark"] {
+      --paper: #151412;
+      --paper-2: #1e1c18;
+      --ink: #eae6dc;
+      --ink-2: #b3ada1;
+      --ink-3: #8a857a;
+      --line: #332f28;
+      --line-soft: #26241f;
+      --accent: #d0704f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--head-h) + 16px);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color .35s var(--ease), color .35s var(--ease);
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-inline: clamp(20px, 5vw, 44px);
+    }
+
+    /* ---------- 跳转链接 ---------- */
+    .skip {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 90;
+      padding: 10px 16px;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 13px;
+      letter-spacing: .04em;
+    }
+
+    .skip:focus {
+      left: 12px;
+      top: 12px;
+    }
+
+    /* ---------- 顶部导航 ---------- */
+    .progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 2px;
+      z-index: 70;
+      pointer-events: none;
+    }
+
+    .progress i {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+    }
+
+    .site-head {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 60;
+      height: var(--head-h);
+      background: color-mix(in srgb, var(--paper) 86%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .head-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .brand {
+      font-size: 14px;
+      letter-spacing: .08em;
+      white-space: nowrap;
+      margin-right: auto;
+    }
+
+    .brand span {
+      color: var(--ink-3);
+      font-family: var(--serif);
+      font-size: 11px;
+      letter-spacing: .16em;
+      margin-left: 8px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2.4vw, 30px);
+    }
+
+    .nav a {
+      position: relative;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      padding-block: 4px;
+      transition: color .3s var(--ease);
+    }
+
+    .nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      transition: transform .45s var(--ease);
+    }
+
+    .nav a:hover {
+      color: var(--ink);
+    }
+
+    .nav a:hover::after {
+      transform: scaleX(1);
+    }
+
+    .nav a[aria-current="location"] {
+      color: var(--ink);
+    }
+
+    .nav a[aria-current="location"]::after {
+      transform: scaleX(1);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      margin-left: 6px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: color .3s var(--ease), border-color .3s var(--ease), transform .4s var(--ease);
+    }
+
+    .theme-toggle:hover {
+      color: var(--ink);
+      border-color: var(--ink-3);
+      transform: rotate(-12deg);
+    }
+
+    /* ---------- 首屏 ---------- */
+    .hero {
+      padding-top: clamp(88px, 13vw, 150px);
+      padding-bottom: clamp(44px, 6vw, 80px);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 264px;
+      gap: clamp(32px, 4vw, 56px);
+      align-items: end;
+    }
+
+    .kicker {
+      font-family: var(--serif);
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin: 0 0 clamp(18px, 2.6vw, 30px);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .kicker::before {
+      content: "";
+      display: block;
+      width: 26px;
+      height: 1px;
+      background: var(--accent);
+      flex: none;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(34px, 5.4vw, 64px);
+      font-weight: 400;
+      line-height: 1.22;
+      letter-spacing: -.02em;
+      text-wrap: balance;
+    }
+
+    .hero-lede {
+      margin: clamp(22px, 2.8vw, 32px) 0 0;
+      max-width: 32em;
+      font-size: clamp(14.5px, 1.1vw, 16px);
+      line-height: 1.95;
+      color: var(--ink-2);
+      text-wrap: balance;
+    }
+
+    .hero-meta {
+      margin: 0;
+    }
+
+    .hero-meta>div {
+      display: grid;
+      gap: 6px;
+      padding-block: 15px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .hero-meta>div:last-child {
+      padding-bottom: 4px;
+    }
+
+    .hero-meta dt {
+      font-family: var(--serif);
+      font-size: 10.5px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .hero-meta dd {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--ink-2);
+    }
+
+    /* ---------- 区块通用 ---------- */
+    .section {
+      padding-block: clamp(56px, 8vw, 104px);
+      border-top: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: clamp(26px, 4vw, 46px);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .section-num {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 11.5px;
+      letter-spacing: .18em;
+      color: var(--ink-3);
+    }
+
+    /* ---------- 作品 ---------- */
+    .work-empty {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .work-empty b {
+      font-weight: 400;
+      font-size: clamp(15px, 1.4vw, 17px);
+      letter-spacing: .02em;
+      color: var(--ink-2);
+    }
+
+    .work-empty span {
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: var(--ink-3);
+      max-width: 30em;
+      text-wrap: pretty;
+      display: flex;
+    }
+
+    .work-empty i {
+      position: absolute;
+      right: 20px;
+      bottom: 18px;
+      font-family: var(--serif);
+      font-style: normal;
+      font-size: 10.5px;
+      letter-spacing: .16em;
+      color: var(--ink-3);
+      opacity: .75;
+      display: flex;
+    }
+
+    .work-list {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    /* ---------- 关于 ---------- */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 264px minmax(0, 1fr);
+      gap: clamp(26px, 4vw, 58px);
+      align-items: start;
+    }
+
+    .about-side {
+      position: sticky;
+      top: calc(var(--head-h) + 34px);
+    }
+
+    .about-lead {
+      margin: 0;
+      font-size: clamp(20px, 2.2vw, 27px);
+      font-weight: 400;
+      line-height: 1.62;
+      letter-spacing: -.01em;
+      text-wrap: balance;
+    }
+
+    .about-body>p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.95;
+      color: var(--ink-2);
+      max-width: 34em;
+      text-wrap: pretty;
+    }
+
+    .about-body>p+p {
+      margin-top: 1.1em;
+    }
+
+    .pull {
+      margin: clamp(26px, 3.2vw, 38px) 0 0;
+      padding-left: 16px;
+      border-left: 2px solid var(--accent);
+      font-size: clamp(14.5px, 1.05vw, 15.5px);
+      line-height: 1.85;
+      color: var(--ink-2);
+      text-wrap: pretty;
+    }
+
+    .principles {
+      list-style: none;
+      margin: clamp(24px, 3vw, 36px) 0 0;
+      padding: 0;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .principles li {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 14px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line-soft);
+      align-items: baseline;
+    }
+
+    .principles b {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 11px;
+      letter-spacing: .14em;
+      color: var(--ink-3);
+    }
+
+    .principles p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--ink-2);
+    }
+
+    .principles strong {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* ---------- 技能 ---------- */
+    .skills {
+      margin: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .skill-row {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: clamp(16px, 4vw, 56px);
+      padding: clamp(15px, 1.8vw, 21px) 0;
+      border-bottom: 1px solid var(--line-soft);
+      align-items: baseline;
+    }
+
+    .skill-row dt {
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .skill-row dd {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.85;
+      color: var(--ink-2);
+    }
+
+    /* ---------- 联系 ---------- */
+    .contact-lead {
+      margin: 0 0 clamp(18px, 2.4vw, 28px);
+      font-size: clamp(17px, 1.5vw, 19px);
+      color: var(--ink-2);
+    }
+
+    .mail {
+      display: inline-block;
+      position: relative;
+      font-size: clamp(24px, 4.2vw, 40px);
+      letter-spacing: -.02em;
+      line-height: 1.3;
+      word-break: break-word;
+      background-image: linear-gradient(currentColor, currentColor);
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      background-size: 0 1px;
+      transition: background-size .5s var(--ease), color .3s var(--ease);
+    }
+
+    /* ---------- 页脚 ---------- */
+    .footer {
+      border-top: 1px solid var(--line);
+      padding-block: 26px 34px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 30px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+
+    .footer-inner a {
+      transition: color .3s var(--ease);
+    }
+
+    .footer-inner a:hover {
+      color: var(--ink);
+    }
+
+    .to-top {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 0;
+      border: 0;
+      background: none;
+      color: var(--ink-3);
+      font: inherit;
+      cursor: pointer;
+      transition: color .3s var(--ease);
+    }
+
+    .to-top:hover {
+      color: var(--ink);
+    }
+
+    .to-top::before {
+      content: "";
+      width: 16px;
+      height: 1px;
+      background: currentColor;
+      display: block;
+    }
+
+    /* ---------- 入场动画 ---------- */
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity .75s var(--ease), transform .75s var(--ease);
+      transition-delay: var(--d, 0s);
+    }
+
+    .js .reveal.in {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .js .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+
+      .scroll-cue,
+      .theme-toggle {
+        animation: none !important;
+      }
+
+      * {
+        transition-duration: .01ms !important;
+      }
+    }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .hero-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 24px;
+        max-width: 520px;
+      }
+
+      .hero-meta>div {
+        padding-block: 12px;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .about-side {
+        position: static;
+      }
+
+      .about-lead br {
+        display: none;
+      }
+
+      .skill-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --head-h: 56px;
+      }
+
+      .hero-meta {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .brand span {
+        display: none;
+      }
+
+      .nav {
+        gap: 15px;
+      }
+
+      .nav a {
+        font-size: 13px;
+        padding-block: 10px;
+      }
+
+      .nav a::after {
+        bottom: 6px;
+      }
+
+      .theme-toggle {
+        width: 30px;
+        height: 30px;
+        margin-left: 2px;
+      }
+
+      .hero {
+        padding-top: 96px;
+      }
+
+      .hero-title {
+        line-height: 1.28;
+      }
+
+      .work-empty {
+        height: 208px;
+      }
+
+      .work-empty i {
+        right: 14px;
+        bottom: 12px;
+      }
+
+      .principles li {
+        grid-template-columns: 28px minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .footer-inner {
+        font-size: 12.5px;
+        gap: 8px 18px;
+      }
+
+      .to-top {
+        margin-left: 0;
+        flex-basis: 100%;
+        padding-top: 2px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .nav {
+        gap: 12px;
+      }
+
+      .nav a {
+        font-size: 12.5px;
+      }
+    }
+  </style>
+</head>
+
+<body id="top">
+
+  <a class="skip" href="#work">跳到作品</a>
+
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <header class="site-head">
+    <div class="wrap head-inner">
+      <a class="brand" href="#top">刘蔚岚<span>PORTFOLIO</span></a>
+      <nav class="nav" aria-label="主导航">
+        <a href="#work">作品</a>
+        <a href="#about">关于</a>
+        <a href="#skills">技能</a>
+        <a href="#contact">联系</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="切换到深色模式">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.4" />
+          <path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===== 首屏 ===== -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <h1 class="hero-title reveal" style="--d:.08s">
+              把创意，<br>做成能用的东西。
+            </h1>
+            <p class="hero-lede reveal" style="--d:.16s">
+              我是刘蔚岚，热爱观察与思考，习惯在实践里打磨想法。擅长把创意落地，注重细节与体验，乐于持续学习、尝试新表达。保持好奇，踏实做事，希望用作品传递想法，不断沉淀与成长。
+            </p>
+          </div>
+
+          <dl class="hero-meta reveal" style="--d:.24s">
+            <div>
+              <dt>Focus</dt>
+              <dd>产品设计 · 用户体验 · 界面设计</dd>
+            </div>
+            <div>
+              <dt>Interest</dt>
+              <dd>观察日常 · 记录想法 · 持续学习</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 作品 ===== -->
+    <section class="section" id="work">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title reveal" style="--d:.02s">作品</h2>
+          <p class="section-num reveal" style="--d:.06s">01</p>
+        </div>
+
+        <div class="work-list">
+          <div class="work-empty reveal" style="--d:.1s">
+            <b>风格化设计</b>
+            <img src="https://img.remit.ee/i/2ztfOc7sgQAh" alt="2ztfOc7sgQAh.png"
+              style="height: 330px;width: 330px;margin-top:25px;" />
+          </div>
+          <div class="work-empty reveal" style="--d:.1s">
+            <b>造型推敲</b>
+            <img src="https://img.remit.ee/i/iTg01mjsu3Ym" alt="2ztfOc7sgQAh.png"
+              style="height: 330px;width: 330px;margin-top:25px;" />
+          </div>
+          <div class="work-empty reveal" style="--d:.1s">
+            <b>风格迁移</b>
+            <img src="https://img.remit.ee/i/p6n1gTUfVm8Q" alt="2ztfOc7sgQAh.png"
+              style="height: 330px;width: 330px;margin-top:25px;" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 关于 ===== -->
+    <section class="section" id="about">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title reveal" style="--d:.02s">关于</h2>
+          <p class="section-num reveal" style="--d:.06s">02</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-side reveal" style="--d:.1s">
+            <p class="about-lead">
+              先弄清楚问题，<br>再动手做界面。
+            </p>
+            <blockquote class="pull">
+              好的界面不该让人注意到它自己。
+            </blockquote>
+          </div>
+
+          <div class="about-body reveal" style="--d:.14s">
+            <p>
+              我做产品与体验设计，习惯从观察和提问开始：先弄清楚谁在什么场景下卡住了，再决定界面该长什么样。比起往页面里加功能，更在意一个操作能不能被顺手完成。
+            </p>
+            <p>
+              也会写一点 HTML 和 CSS，习惯把想法做成能点的东西再讨论。相信设计不是把界面画好看，而是替使用者做掉一部分判断。
+            </p>
+
+            <ol class="principles">
+              <li><b>01</b>
+                <p><strong>先理解，再设计。</strong>需求没想清楚之前，不动手画界面。</p>
+              </li>
+              <li><b>02</b>
+                <p><strong>用原型验证。</strong>想法先做成能点的东西，再看它成不成立。</p>
+              </li>
+              <li><b>03</b>
+                <p><strong>保持克制。</strong>页面上的每个元素都要有存在的理由。</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 技能 ===== -->
+    <section class="section" id="skills">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title reveal" style="--d:.02s">技能</h2>
+          <p class="section-num reveal" style="--d:.06s">03</p>
+        </div>
+
+        <dl class="skills reveal" style="--d:.1s">
+          <div class="skill-row">
+            <dt>设计研究</dt>
+            <dd>用户访谈 · 竞品分析 · 需求梳理 · 场景推演</dd>
+          </div>
+          <div class="skill-row">
+            <dt>交互与原型</dt>
+            <dd>流程设计 · 线框与高保真 · 可用性自查 · 交互细节打磨</dd>
+          </div>
+          <div class="skill-row">
+            <dt>视觉与版式</dt>
+            <dd>网格系统 · 字体排印 · 信息层级 · 设计规范整理</dd>
+          </div>
+          <div class="skill-row">
+            <dt>工具</dt>
+            <dd>Figma · AI 生成工具 · HTML / CSS 基础</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===== 联系 ===== -->
+    <section class="section" id="contact">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title reveal" style="--d:.02s">联系</h2>
+          <p class="section-num reveal" style="--d:.06s">04</p>
+        </div>
+
+        <p class="contact-lead reveal" style="--d:.1s">有想法，欢迎来信。</p>
+        <a class="mail reveal" style="--d:.14s">923957339@qq.com</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 刘蔚岚</span>
+      <span>产品设计 · 用户体验</span>
+      <a>923957339@qq.com</a>
+      <button class="to-top" type="button">回到顶部</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ---------- 主题切换 ---------- */
+      var toggle = document.querySelector('.theme-toggle');
+
+      function applyTheme(t) {
+        if (t === 'dark') { root.setAttribute('data-theme', 'dark'); }
+        else { root.removeAttribute('data-theme'); }
+        if (toggle) {
+          toggle.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+          toggle.setAttribute('aria-label', t === 'dark' ? '切换到浅色模式' : '切换到深色模式');
+        }
+      }
+
+      var theme = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(theme);
+
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          theme = theme === 'dark' ? 'light' : 'dark';
+          applyTheme(theme);
+          try { localStorage.setItem('lwl-theme', theme); } catch (e) { }
+        });
+      }
+
+      /* ---------- 滚动进度 ---------- */
+      var bar = document.querySelector('.progress i');
+      var ticking = false;
+
+      function paintProgress() {
+        if (!bar) { return; }
+        var max = root.scrollHeight - window.innerHeight;
+        var ratio = max > 0 ? Math.min(1, Math.max(0, window.pageYOffset / max)) : 0;
+        bar.style.transform = 'scaleX(' + ratio + ')';
+      }
+
+      function onScroll() {
+        if (ticking) { return; }
+        ticking = true;
+        window.requestAnimationFrame(function () {
+          paintProgress();
+          ticking = false;
+        });
+      }
+
+      /* ---------- 导航高亮 ----------
+         不依赖 requestAnimationFrame：滚动时直接计算，
+         避免帧循环被节流时高亮停住不动。 */
+      var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+      var sections = links.map(function (a) {
+        return { el: document.querySelector(a.getAttribute('href')), link: a };
+      }).filter(function (s) { return s.el; });
+
+      function markActive() {
+        if (!sections.length) { return; }
+
+        var atBottom = window.pageYOffset > 0 &&
+          window.pageYOffset + window.innerHeight >= root.scrollHeight - 4;
+        var y = window.pageYOffset + window.innerHeight * 0.34;
+        var current = null;
+
+        for (var i = 0; i < sections.length; i++) {
+          if (sections[i].el.offsetTop <= y) { current = sections[i]; }
+        }
+        if (atBottom) { current = sections[sections.length - 1]; }
+
+        for (var j = 0; j < sections.length; j++) {
+          if (sections[j] === current) { sections[j].link.setAttribute('aria-current', 'location'); }
+          else { sections[j].link.removeAttribute('aria-current'); }
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('scroll', markActive, { passive: true });
+      window.addEventListener('resize', function () { onScroll(); markActive(); });
+      window.addEventListener('load', function () { onScroll(); markActive(); });
+      window.addEventListener('hashchange', function () { onScroll(); markActive(); });
+
+      paintProgress();
+      markActive();
+
+      /* ---------- 入场动画 ---------- */
+      var items = document.querySelectorAll('.reveal');
+
+      if (reduce || !('IntersectionObserver' in window)) {
+        for (var a = 0; a < items.length; a++) { items[a].classList.add('in'); }
+      } else {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+
+        for (var b = 0; b < items.length; b++) { io.observe(items[b]); }
+
+        /* 兜底：观察器失效时，首屏内容不会一直是空的 */
+        setTimeout(function () {
+          for (var c = 0; c < items.length; c++) {
+            if (items[c].classList.contains('in')) { continue; }
+            if (items[c].getBoundingClientRect().top < window.innerHeight * 1.2) {
+              items[c].classList.add('in');
+            }
+          }
+        }, 1600);
+      }
+
+      /* ---------- 回到顶部 ---------- */
+      var toTop = document.querySelector('.to-top');
+      if (toTop) {
+        toTop.addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        });
+      }
+    })();
+  </script>
+</body>
+
+</html>
